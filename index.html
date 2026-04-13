@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Клиентский чат</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+<h2>Клиентский чат</h2>
+<div id="messages" style="border:1px solid #ccc; padding:10px; height:300px; overflow:auto"></div>
+<input type="text" id="msg_input" placeholder="Напиши сообщение">
+<button id="send_btn">Отправить</button>
+
+<script>
+const client_id = 123456; // сюда Telegram ID клиента
+function loadMessages() {
+    $.getJSON(`/api/messages/${client_id}`, function(data){
+        let html = "";
+        data.forEach(msg => {
+            html += `<p><b>${msg[1]}:</b> ${msg[0]}</p>`;
+        });
+        $("#messages").html(html);
+        $("#messages").scrollTop($("#messages")[0].scrollHeight);
+    });
+}
+$("#send_btn").click(function(){
+    const text = $("#msg_input").val();
+    $.post("/api/send_message", JSON.stringify({client_id, text}), function(){ loadMessages(); }, "json");
+    $("#msg_input").val("");
+});
+setInterval(loadMessages, 2000);
+loadMessages();
+</script>
+</body>
+</html>

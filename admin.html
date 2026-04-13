@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Админская панель</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+<h2>Админская панель</h2>
+<p>Список клиентов и чат с выбранным клиентом</p>
+<div id="clients"></div>
+<div id="messages" style="border:1px solid #ccc; padding:10px; height:300px; overflow:auto"></div>
+<input type="text" id="msg_input" placeholder="Сообщение клиенту">
+<button id="send_btn">Отправить</button>
+
+<script>
+function loadClients() {
+    $.getJSON("/api/clients", function(data){
+        let html = "";
+        data.forEach(c => { html += `<p data-id="${c.id}" class="client_item">${c.username} (${c.status})</p>`; });
+        $("#clients").html(html);
+    });
+}
+let selectedClient = null;
+$(document).on("click",".client_item", function(){ selectedClient = $(this).data("id"); loadMessages(); });
+$("#send_btn").click(function(){
+    const text = $("#msg_input").val();
+    if(selectedClient){
+        $.post("/api/send_message", JSON.stringify({client_id:selectedClient, text}), function(){ loadMessages(); }, "json");
+        $("#msg_input").val("");
+    }
+});
+function loadMessages() { if(selectedClient){ $.getJSON(`/api/messages/${selectedClient}`, function(data){ let html=""; data.forEach(msg=>{ html+=`<p><b>${msg[1]}:</b> ${msg[0]}</p>`; }); $("#messages").html(html); }); } }
+setInterval(loadClients, 5000);
+setInterval(loadMessages, 2000);
+loadClients();
+</script>
+</body>
+</html>
